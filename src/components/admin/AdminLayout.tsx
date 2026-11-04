@@ -12,6 +12,7 @@ import {
   XMarkIcon,
   FlagIcon,
   FireIcon,
+  Cog6ToothIcon,
 } from '@heroicons/react/24/outline';
 import { useState } from 'react';
 
@@ -31,6 +32,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     { name: 'Prizes', href: '/admin/prizes', icon: TrophyIcon },
     { name: 'Bet & Burn', href: '/admin/bets', icon: FireIcon },
     { name: 'Logs', href: '/admin/logs', icon: DocumentTextIcon },
+    // Link to admin account security and access management settings.
+    { name: 'Settings', href: '/admin/settings', icon: Cog6ToothIcon },
   ];
 
   const isActive = (path: string) => {

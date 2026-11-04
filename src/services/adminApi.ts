@@ -331,6 +331,14 @@ class AdminApiService {
       `/api/v2/tournament/tournament-wins?${queryParams.toString()}`
     );
   }
+
+    // Admin Account Settings
+  async changePassword(oldPassword: string, newPassword: string) {
+    return this.fetchWithAuth("/api/v2/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify({ oldPassword, newPassword }),
+    });
+  }
 }
 
 export const adminApi = new AdminApiService();
