@@ -3,6 +3,12 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 const API_KEY = process.env.NEXT_PUBLIC_API_KEY || '';
 
+export interface TwoFAStatus {
+  enabled: boolean;
+  method: 'email' | 'sms' | 'totp' | null;
+  phoneVerified?: boolean;
+}
+
 export interface User {
   id: string;
   username: string;
@@ -13,6 +19,9 @@ export interface User {
   role: string;
   isFrozen: boolean;
   createdAt: string;
+  // 2FA fields (present after /myProfile refresh once 2FA migration is applied)
+  twoFAEnabled?: boolean;
+  twoFAMethod?: 'email' | 'sms' | 'totp' | null;
   profileId?: string; // Profile ID may be at root level
   profile: {
     id?: string; // Profile ID may be nested here
@@ -25,6 +34,10 @@ export interface User {
 export interface LoginResponse {
   user: User;
   token: string;
+  // 2FA challenge fields (present when requires2FA is true; user/token are absent)
+  requires2FA?: boolean;
+  twoFAMethod?: 'email' | 'sms' | 'totp';
+  tempToken?: string;
 }
 
 export interface MyProfileResponse {
@@ -67,7 +80,26 @@ class UserApiService {
   }
 
   /**
-   * Standard username/password login
+   * Raw login call — returns the server response verbatim (may include requires2FA).
+   * Used by UserAuthContext which handles the 2FA branching.
+   */
+  async loginRaw(credentials: LoginCredentials): Promise<LoginResponse> {
+    const response = await fetch(`${API_URL}/api/v2/auth/login`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify(credentials),
+    });
+    if (!response.ok) {
+      if (response.status === 401) throw new Error('Invalid username or password');
+      if (response.status === 429) throw new Error('Too many login attempts. Please try again later.');
+      throw new Error('Login failed. Please try again.');
+    }
+    return response.json() as Promise<LoginResponse>;
+  }
+
+  /**
+   * Standard username/password login (fetches full profile, stores token).
+   * Kept for backward compatibility; prefer loginRaw + context for 2FA support.
    */
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
     try {
