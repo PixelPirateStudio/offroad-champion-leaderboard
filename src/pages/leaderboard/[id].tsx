@@ -39,6 +39,7 @@ interface LeaderboardDetailProps {
     monthly: string;
   };
   prizeList: string[];
+  silverPrizeList: string[];
 }
 
 export default function LeaderboardDetail({
@@ -50,6 +51,7 @@ export default function LeaderboardDetail({
   qualifyingRaces,
   prizes,
   prizeList,
+  silverPrizeList,
 }: LeaderboardDetailProps) {
   const router = useRouter();
 
@@ -217,6 +219,7 @@ export default function LeaderboardDetail({
                     races={entry.races.sort((a, b) => a.time - b.time)}
                     trackNames={trackNames}
                     prize={prizeList[index]}
+                    silverPrize={silverPrizeList[index]}
                   />
                 ))}
               </div>
@@ -352,6 +355,10 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
           isCareer ? `${tierConfig.third} coins` : formatPrize(tierConfig.third),
         ];
 
+    const silverPrizeList: string[] = tierConfig.silverRewards
+      ? tierConfig.silverRewards.map((amount) => `${amount} silver`)
+      : [];
+
     return {
       props: {
         sortedEntries,
@@ -366,6 +373,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
           monthly: formatPrize(prizes.monthly.singleplayer.first),
         },
         prizeList,
+        silverPrizeList,
       },
     };
   } catch (error) {
@@ -385,6 +393,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
           monthly: "$300.00",
         },
         prizeList: ["$0.00", "$0.00", "$0.00"],
+        silverPrizeList: [],
       },
     };
   }

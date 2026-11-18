@@ -162,6 +162,7 @@ export interface PrizeConfigTier {
   second: number;
   third: number;
   goldRewards?: number[];
+  silverRewards?: number[];
 }
 
 export interface PrizesResponse {
