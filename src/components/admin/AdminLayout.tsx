@@ -63,8 +63,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                       group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-colors
                       ${
                         isActive(item.href)
-                          ? 'bg-purple-600 text-white'
-                          : 'text-gray-300 hover:bg-purple-900/30 hover:text-white'
+                          ? "bg-purple-600 text-white"
+                          : "text-gray-300 hover:bg-purple-900/30 hover:text-white"
                       }
                     `}
                   >
@@ -78,8 +78,14 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           <div className="flex-shrink-0 flex border-t border-purple-900/30 p-4">
             <div className="flex items-center w-full">
               <div className="flex-1">
-                <p className="text-sm font-medium text-white">{user?.name || user?.username}</p>
-                <p className="text-xs text-gray-400">{user?.role}</p>
+                <p className="text-sm font-medium text-white">
+                  {user?.name || user?.username}
+                </p>
+                <p className="text-xs text-gray-400">
+                  {user?.adminRole === "owner"
+                    ? "Account Owner"
+                    : "Administrator"}
+                </p>
               </div>
               <button
                 onClick={logout}
@@ -112,7 +118,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
       {/* Mobile menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-30 bg-[#0E0A1B]" style={{ top: '52px' }}>
+        <div
+          className="md:hidden fixed inset-0 z-30 bg-[#0E0A1B]"
+          style={{ top: "52px" }}
+        >
           <nav className="px-4 pt-4 space-y-1">
             {navigation.map((item) => {
               const Icon = item.icon;
@@ -125,8 +134,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                     group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-colors
                     ${
                       isActive(item.href)
-                        ? 'bg-purple-600 text-white'
-                        : 'text-gray-300 hover:bg-purple-900/30 hover:text-white'
+                        ? "bg-purple-600 text-white"
+                        : "text-gray-300 hover:bg-purple-900/30 hover:text-white"
                     }
                   `}
                 >
