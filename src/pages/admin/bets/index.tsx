@@ -6,6 +6,8 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import { adminApi } from '@/services/adminApi';
 import { useRequireAdmin } from '@/contexts/AdminAuthContext';
 import { GeoRestrictions } from '@/components/admin/GeoRestrictions';
+import { RewardSettingsPanel } from '@/components/admin/RewardSettingsPanel';
+import { BetAnalyticsPanel } from '@/components/admin/BetAnalyticsPanel';
 
 dayjs.extend(relativeTime);
 
@@ -97,7 +99,7 @@ const generateMockTaxForms = (): TaxFormData[] => {
   ];
 };
 
-type TabType = 'live' | 'open' | 'tax' | 'geo';
+type TabType = 'live' | 'open' | 'tax' | 'geo' | 'rewards' | 'analytics';
 
 const REFRESH_INTERVAL = 10000; // 10 seconds for live data refresh
 
@@ -408,10 +410,10 @@ export default function BetsPage() {
     <AdminLayout>
       <div className="space-y-6">
         {/* Header */}
-        {activeTab === 'geo' ? (
+        {activeTab === 'geo' || activeTab === 'rewards' ? (
           <h1 className="text-3xl font-bold text-center">
             <span className="text-yellow-500">ORC Bet &amp; Burn:</span>{' '}
-            <span className="text-white">Geo-location Restrictions</span>
+            <span className="text-white">{activeTab === 'geo' ? 'Geo-location Restrictions' : 'Rewards Settings'}</span>
           </h1>
         ) : (
           <div className="flex items-center gap-4">
@@ -423,7 +425,7 @@ export default function BetsPage() {
         )}
 
         {/* Tabs */}
-        <div className={`flex gap-4 ${activeTab === 'geo' ? 'justify-center' : ''}`}>
+        <div className={`flex flex-wrap gap-3 ${activeTab === 'geo' || activeTab === 'rewards' ? 'justify-center' : ''}`}>
           <button
             onClick={() => setActiveTab('live')}
             className={`px-8 py-3 rounded-full font-semibold transition-all ${
@@ -463,6 +465,14 @@ export default function BetsPage() {
             }`}
           >
             Geo-location Restrictions
+          </button>
+          <button onClick={() => setActiveTab('rewards')}
+            className={`px-8 py-3 rounded-full font-semibold transition-all ${activeTab === 'rewards' ? 'bg-yellow-500 text-black' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}>
+            Rewards Settings
+          </button>
+          <button onClick={() => setActiveTab('analytics')}
+            className={`px-8 py-3 rounded-full font-semibold transition-all ${activeTab === 'analytics' ? 'bg-yellow-500 text-black' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}>
+            Analytics
           </button>
         </div>
 
@@ -873,6 +883,8 @@ export default function BetsPage() {
 
         {/* Geo-location Restrictions Content */}
         {activeTab === 'geo' && <GeoRestrictions />}
+        {activeTab === 'rewards' && <RewardSettingsPanel />}
+        {activeTab === 'analytics' && <BetAnalyticsPanel />}
       </div>
     </AdminLayout>
   );

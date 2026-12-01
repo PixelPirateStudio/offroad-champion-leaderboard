@@ -12,6 +12,8 @@ import {
   XMarkIcon,
   FlagIcon,
   FireIcon,
+  LinkIcon,
+  BriefcaseIcon,
 } from '@heroicons/react/24/outline';
 import { useState } from 'react';
 
@@ -30,6 +32,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     { name: 'Races', href: '/admin/races', icon: FlagIcon },
     { name: 'Prizes', href: '/admin/prizes', icon: TrophyIcon },
     { name: 'Bet & Burn', href: '/admin/bets', icon: FireIcon },
+    { name: 'Referrals & Acquisition', href: '/admin/referrals', icon: LinkIcon },
+    { name: 'Clickworker', href: '/admin/clickworker', icon: BriefcaseIcon },
     { name: 'Logs', href: '/admin/logs', icon: DocumentTextIcon },
   ];
 

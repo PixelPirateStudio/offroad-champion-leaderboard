@@ -3,7 +3,14 @@
  * Handles all admin-related API calls to the backend
  */
 
+import type { RewardCampaign, RewardSettings } from '@/components/admin/rewardTypes';
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+
+export interface BetAnalyticsRow {
+  date: string; type: 'live' | 'open'; total: number; accepted: number;
+  unaccepted: number; canceled: number; expired: number; refunded: number;
+}
+export interface BetAnalytics { daily: BetAnalyticsRow[]; asOf: string; timezone: string; }
 
 interface ApiError {
   message: string;
@@ -33,6 +40,9 @@ export interface GeoRestrictionRecord {
 }
 
 class AdminApiService {
+  async getBetAnalytics(start: string, end: string, type: string): Promise<BetAnalytics> {
+    return this.fetchWithAuth(`/api/v2/admin/bet-analytics?${new URLSearchParams({ start, end, type })}`) as Promise<BetAnalytics>;
+  }
   private baseUrl: string;
   private token: string | null = null;
 
@@ -95,7 +105,7 @@ class AdminApiService {
       throw error;
     }
 
-    return response.json();
+    return response.status === 204 ? undefined : response.json();
   }
 
   // Authentication
@@ -391,6 +401,38 @@ class AdminApiService {
   }
 
   // Geo-location Restrictions (Bet & Burn availability by jurisdiction)
+  async getRewards() {
+    return this.fetchWithAuth('/api/v2/admin/rewards') as Promise<RewardCampaign[]>;
+  }
+
+  rewardImageUrl(image: string) {
+    return image.startsWith('/api/v2/reward-images/') ? `${this.baseUrl}${image}` : image;
+  }
+
+  async uploadRewardImage(file: File): Promise<{ image: string }> {
+    const response = await fetch(`${this.baseUrl}/api/v2/reward-images`, {
+      method: 'POST', headers: { 'Content-Type': 'application/octet-stream',
+        api: process.env.NEXT_PUBLIC_API_KEY || 'KEY', Authorization: `Bearer ${this.token || ''}` },
+      body: file,
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message || 'Image upload failed');
+    return result;
+  }
+
+  async saveReward(settings: RewardSettings, current?: RewardCampaign) {
+    return this.fetchWithAuth(`/api/v2/admin/rewards${current ? `/${current.id}` : ''}`, {
+      method: current ? 'PUT' : 'POST',
+      body: JSON.stringify(current ? { settings, version: current.version } : settings),
+    }) as Promise<RewardCampaign>;
+  }
+
+  async archiveReward(current: RewardCampaign) {
+    return this.fetchWithAuth(`/api/v2/admin/rewards/${current.id}`, {
+      method: 'DELETE', body: JSON.stringify({ version: current.version }),
+    });
+  }
+
   async getGeoRestrictions() {
     return this.fetchWithAuth(
       "/api/v2/geo-restrictions"

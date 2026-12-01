@@ -129,10 +129,12 @@ const SILVER_PER_USD = Number(
 );
 const USE_MOCK_API = process.env.NEXT_PUBLIC_USE_MOCK_API === "true";
 const SHOW_COINBASE_OPTIONS = false;
+const SHOW_STRIPE_OPTIONS = false;
+const SHOW_PAYPAL_OPTIONS = false;
 
-const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "",
-);
+const stripePromise = SHOW_STRIPE_OPTIONS
+  ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "")
+  : null;
 
 const TAB_LABELS: Record<TabKey, string> = {
   wallet: "Wallet",
@@ -265,7 +267,7 @@ export default function BetBurn() {
     string | null
   >(null);
   const [addCashMethod, setAddCashMethod] =
-    useState<AddCashMethod>("bank_transfer");
+    useState<AddCashMethod>("bitgo");
   const [addCashOutcome, setAddCashOutcome] =
     useState<AddCashOutcome>("pending");
 
@@ -852,6 +854,7 @@ export default function BetBurn() {
   };
 
   const startStripeAddCashFlow = async () => {
+    if (!SHOW_STRIPE_OPTIONS) { setAddCashErr("Stripe payments are currently unavailable."); return; }
     if (!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) {
       setAddCashErr("Missing NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY");
       return;
@@ -909,6 +912,7 @@ export default function BetBurn() {
   };
 
   const startPayPalAddCashFlow = () => {
+    if (!SHOW_PAYPAL_OPTIONS) { setAddCashErr("PayPal payments are currently unavailable."); return; }
     if (!Number.isFinite(parsedAddCashAmount) || parsedAddCashAmount < 0.5) {
       setAddCashErr("Minimum amount is $0.50");
       return;
@@ -920,6 +924,7 @@ export default function BetBurn() {
   };
 
   const captureApprovedPayPalOrder = async () => {
+    if (!SHOW_PAYPAL_OPTIONS) { setAddCashErr("PayPal payments are currently unavailable."); return; }
     if (!approvedPayPalOrderId) {
       setAddCashErr("No approved PayPal order was found.");
       return;
@@ -957,6 +962,7 @@ export default function BetBurn() {
   };
 
   const startCoinbaseAddCashFlow = async () => {
+    if (!SHOW_COINBASE_OPTIONS) { setAddCashErr("Coinbase payments are currently unavailable."); return; }
     if (!Number.isFinite(parsedAddCashAmount) || parsedAddCashAmount < 1) {
       setAddCashErr("Minimum crypto deposit is $1.00");
       return;
@@ -1023,6 +1029,7 @@ export default function BetBurn() {
   };
 
   const prepareStripePayout = async () => {
+    if (!SHOW_STRIPE_OPTIONS) { setTransferSubmitErr("Stripe withdrawals are currently unavailable."); return; }
     if (!hasValidTransferAmount) {
       setTransferSubmitErr("Enter a valid withdrawal amount.");
       return;
@@ -1064,6 +1071,7 @@ export default function BetBurn() {
   };
 
   const submitStripePayout = async () => {
+    if (!SHOW_STRIPE_OPTIONS) { setTransferSubmitErr("Stripe withdrawals are currently unavailable."); return; }
     const transferUsd = Number.isFinite(parsedTransferAmount)
       ? parsedTransferAmount
       : 0;
@@ -1131,6 +1139,7 @@ export default function BetBurn() {
   };
 
   const prepareCoinbasePayout = async () => {
+    if (!SHOW_COINBASE_OPTIONS) { setTransferSubmitErr("Coinbase withdrawals are currently unavailable."); return; }
     if (!hasValidTransferAmount) {
       setTransferSubmitErr("Enter a valid withdrawal amount.");
       return;
@@ -1164,6 +1173,7 @@ export default function BetBurn() {
   };
 
   const submitCoinbasePayout = async () => {
+    if (!SHOW_COINBASE_OPTIONS) { setTransferSubmitErr("Coinbase withdrawals are currently unavailable."); return; }
     const transferUsd = Number.isFinite(parsedTransferAmount)
       ? parsedTransferAmount
       : 0;
@@ -1220,6 +1230,7 @@ export default function BetBurn() {
   };
 
   const submitTransfer = async () => {
+    if (!SHOW_PAYPAL_OPTIONS && transferMethod === "paypal") { setTransferSubmitErr("PayPal withdrawals are currently unavailable."); return; }
     const transferUsd = Number.isFinite(parsedTransferAmount)
       ? parsedTransferAmount
       : 0;
@@ -2353,7 +2364,7 @@ export default function BetBurn() {
                       </p>
 
                       <div style={payoutMethodOptions}>
-                        <button
+{SHOW_STRIPE_OPTIONS && (<button
                           type="button"
                           style={{
                             ...payoutMethodOption,
@@ -2378,9 +2389,9 @@ export default function BetBurn() {
                           <span style={bankPayoutText}>
                             Deposit to Bank Account
                           </span>
-                        </button>
+                        </button>)}
 
-                        <button
+{SHOW_PAYPAL_OPTIONS && (<button
                           type="button"
                           style={{
                             ...payoutMethodOption,
@@ -2416,7 +2427,7 @@ export default function BetBurn() {
                             <span style={payoutActionText}>Get paid via</span>
                             <strong style={paypalBrandText}>PayPal</strong>
                           </span>
-                        </button>
+                        </button>)}
 
                         <button
                           type="button"
@@ -3351,7 +3362,7 @@ export default function BetBurn() {
                     </div>
 
                     <div style={paymentMethodList}>
-                      <button
+{SHOW_STRIPE_OPTIONS && (<button
                         type="button"
                         style={{
                           ...paymentMethodButton,
@@ -3366,9 +3377,9 @@ export default function BetBurn() {
                           <FaUniversity size={22} color="#FFFFFF" />
                         </span>
                         <span style={addCashMethodLabel}>Bank Transfer (ACH)</span>
-                      </button>
+                      </button>)}
 
-                      <button
+{SHOW_STRIPE_OPTIONS && (<button
                         type="button"
                         style={{
                           ...paymentMethodButton,
@@ -3383,9 +3394,9 @@ export default function BetBurn() {
                           <SiCashapp size={24} color="#00D64F" />
                         </span>
                         <span style={addCashMethodLabel}>Cash App Pay</span>
-                      </button>
+                      </button>)}
 
-                      <button
+{SHOW_PAYPAL_OPTIONS && (<button
                         type="button"
                         style={{
                           ...paymentMethodButton,
@@ -3400,7 +3411,7 @@ export default function BetBurn() {
                           <FaPaypal size={24} color="#009CDE" />
                         </span>
                         <span style={addCashMethodLabel}>PayPal</span>
-                      </button>
+                      </button>)}
 
                       <button
                         type="button"

@@ -10,6 +10,9 @@ export default function App({ Component, pageProps }: AppProps) {
   const isAdminRoute = router.pathname.startsWith("/admin");
   const isLoginRoute = router.pathname === "/login";
   const isWalletRoute = router.pathname === "/orc-wallet";
+  if (router.pathname.startsWith('/partners') || router.pathname === '/join') {
+    return <Component {...pageProps} />;
+  }
 
   // Wrap admin routes with AdminAuthProvider
   if (isAdminRoute) {

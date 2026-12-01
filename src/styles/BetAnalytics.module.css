@@ -1,0 +1,29 @@
+.panel { background: #fff; color: #20252c; padding: 24px; }
+.panel header, .filters { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.panel h2 { font-size: 22px; font-weight: 700; margin-right: auto; }
+.panel h3 { font-size: 18px; font-weight: 600; margin-top: 24px; }
+.filters { margin: 20px 0; align-items: end; }
+.filters label { display: grid; gap: 5px; font-size: 13px; }
+.filters input, .filters select, .filters button { border: 1px solid #aab2bd; border-radius: 4px; padding: 8px 10px; min-height: 38px; background: white; color: #20252c; }
+.filters button:hover { background: #edf2f5; }
+.metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-block: 1px solid #dce1e5; padding: 20px 0; gap: 16px; }
+.metrics span { font-size: 13px; display: block; min-height: 38px; }
+.metrics strong { font-size: 26px; }
+.note { color: #58636e; font-size: 13px; margin: 16px 0; }
+.legend { display: flex; gap: 20px; font-size: 13px; margin: 10px 0; }
+.legend span:before { content: ''; display: inline-block; width: 10px; height: 10px; background: #167d97; margin-right: 6px; }
+.legend span:last-child:before { background: #d59920; }
+.chart { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; border-bottom: 1px solid #dce1e5; }
+.column { flex: 1 0 44px; max-width: 100px; text-align: center; }
+.bar { height: 160px; display: flex; flex-direction: column; justify-content: end; }
+.bar span { display: block; background: #d59920; }
+.bar span:last-child { background: #167d97; }
+.column small { font-size: 11px; }
+.table { overflow-x: auto; margin-top: 24px; max-height: 520px; }
+.table table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 13px; }
+.table caption { text-align: left; font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+.table th, .table td { padding: 12px; text-align: right; border-bottom: 1px solid #e4e7ea; }
+.table th { background: #f2f4f6; position: sticky; top: 0; }
+.table th:first-child, .table td:first-child { text-align: left; }
+@media(max-width: 900px) { .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media(max-width: 500px) { .panel { padding: 14px; } .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
