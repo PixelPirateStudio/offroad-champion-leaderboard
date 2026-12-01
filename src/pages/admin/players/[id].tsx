@@ -6,6 +6,7 @@ import { adminApi } from '@/services/adminApi';
 import { useRouter } from 'next/router';
 import { ActionModal } from '@/components/admin/ActionModal';
 import { FundsAdjustmentModal } from '@/components/admin/FundsAdjustmentModal';
+import { PlayerTwoFASection } from '@/components/admin/PlayerTwoFASection';
 import {
   ArrowLeftIcon,
   ShieldExclamationIcon,
@@ -28,6 +29,12 @@ interface PlayerDetail {
   totalRacesAllTime: number;
   bestDailyRankAllTime: number;
   createdAt: string;
+  // 2FA status fields — safe to display; secrets are stripped server-side
+  twofaEnabled: boolean;
+  twofaMethod: string | null;
+  twofaAttemptCount: number;
+  twofaLockedUntil: string | null;
+  twofaEnabledAt: string | null;
   profile: {
     id: string;
     gains: number;
@@ -466,6 +473,15 @@ export default function PlayerDetailPage() {
             )}
           </div>
         </div>
+
+        {/* Two-Factor Authentication */}
+        <PlayerTwoFASection
+          twofaEnabled={player.twofaEnabled ?? false}
+          twofaMethod={player.twofaMethod ?? null}
+          twofaAttemptCount={player.twofaAttemptCount ?? 0}
+          twofaLockedUntil={player.twofaLockedUntil ?? null}
+          twofaEnabledAt={player.twofaEnabledAt ?? null}
+        />
 
         {/* Race History Section */}
         <div className="bg-[#0E0A1B] border border-purple-900/30 rounded-lg p-6">

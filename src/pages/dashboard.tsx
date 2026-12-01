@@ -11,11 +11,13 @@ import {
   generateLeaderboardId,
   formatPrize,
 } from "../utils/apiTransformers";
+import Link from "next/link";
 import { useRequireUserAuth, useUserAuth } from "@/contexts/UserAuthContext";
-import { UserCircleIcon, ArrowRightOnRectangleIcon, CurrencyDollarIcon } from "@heroicons/react/24/solid";
+import { UserCircleIcon, ArrowRightOnRectangleIcon, CurrencyDollarIcon, ShieldCheckIcon } from "@heroicons/react/24/solid";
 import { BetCreationCard } from "@/components/betting/BetCreationCard";
 import { BetMarketplace } from "@/components/betting/BetMarketplace";
 import { ActiveBetCard } from "@/components/betting/ActiveBetCard";
+import TwoFABanner from "@/components/twoFA/TwoFABanner";
 
 type DashboardLeaderboardPageProps = {
     dailySinglePlayer: LeaderboardData<MergedEntry>;
@@ -28,7 +30,7 @@ type DashboardLeaderboardPageProps = {
 
 export const DashboardLeaderboardPage = (props: DashboardLeaderboardPageProps) => {
   const { isLoading } = useRequireUserAuth();
-  const { user, logout, refreshUser } = useUserAuth();
+  const { user, logout, refreshUser, twoFAStatus } = useUserAuth();
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   // Trigger refresh for all bet components and update user balance
@@ -49,6 +51,7 @@ export const DashboardLeaderboardPage = (props: DashboardLeaderboardPageProps) =
 
   return (
     <div className={`flex flex-col gap-8 w-full min-h-screen relative overflow-clip`}>
+      <TwoFABanner user={user} twoFAStatus={twoFAStatus} />
       <div className="absolute top-0 left-0 w-full h-full animate-[spin_20s_ease_infinite] scale-200 dark:opacity-30 dark:saturate-200" style={{
         background: `radial-gradient(at 2% 50%, hsla(275,79%,74%,0.4) 0px, transparent 50%),
         radial-gradient(at 18% 20%, hsla(275,88%,72%,0.4) 0px, transparent 50%),
@@ -97,6 +100,15 @@ export const DashboardLeaderboardPage = (props: DashboardLeaderboardPageProps) =
                   )}
                 </div>
               )}
+
+              {/* Security Settings Link */}
+              <Link
+                href="/settings/security"
+                className="flex items-center gap-2 px-4 py-2 bg-purple-800/30 hover:bg-purple-800/50 text-purple-300 hover:text-purple-200 border border-purple-700/40 rounded-lg transition-colors"
+              >
+                <ShieldCheckIcon className="h-5 w-5" />
+                <span className="hidden sm:inline">Security</span>
+              </Link>
 
               {/* Logout Button */}
               <button
