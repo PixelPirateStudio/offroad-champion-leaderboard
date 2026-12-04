@@ -201,7 +201,8 @@ class AdminApiService {
           secondPlacePrize: number;
           thirdPlacePrize: number;
         }
-      | { goldRewards: number[] }
+      | { goldRewards: number[]; silverRewards?: number[] }
+      | { silverRewards: number[]; goldRewards?: number[] }
   ) {
     return this.fetchWithAuth(`/api/v2/admin/prizes/${period}/${mode}`, {
       method: "PUT",

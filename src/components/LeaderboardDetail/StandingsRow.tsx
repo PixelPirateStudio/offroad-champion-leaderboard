@@ -13,6 +13,7 @@ interface StandingsRowProps {
   races?: RaceDetails[];
   trackNames?: Record<string, string>;
   prize?: string;
+  silverPrize?: string;
 }
 
 export const StandingsRow = ({
@@ -26,6 +27,7 @@ export const StandingsRow = ({
   races = [],
   trackNames = {},
   prize,
+  silverPrize,
 }: StandingsRowProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -75,6 +77,12 @@ export const StandingsRow = ({
             {prize && (
               <span className="text-yellow-400 text-sm font-semibold flex-shrink-0 bg-yellow-400/10 px-2 py-0.5 rounded-full">
                 {prize}
+              </span>
+            )}
+            {silverPrize && (
+              <span className="text-gray-300 text-sm font-semibold flex-shrink-0 bg-gray-300/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+                <img src="/assets/silver.svg" alt="" className="w-3 h-3 inline" />
+                {silverPrize}
               </span>
             )}
           </div>

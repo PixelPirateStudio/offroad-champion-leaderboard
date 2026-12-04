@@ -12,6 +12,7 @@ interface PrizeConfig {
   secondPlacePrize: string;
   thirdPlacePrize: string;
   goldRewards?: number[] | null;
+  silverRewards?: number[] | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -23,8 +24,9 @@ interface EditingConfig {
   firstPlacePrize: string;
   secondPlacePrize: string;
   thirdPlacePrize: string;
-  // Career Mode only: one entry per rewarded placement
+  // One entry per rewarded placement
   goldRewards?: string[];
+  silverRewards?: string[];
 }
 
 export default function PrizesPage() {
@@ -53,7 +55,7 @@ export default function PrizesPage() {
     }
   };
 
-  // Coin amounts per placement; falls back to the legacy three columns for
+  // Gold coin amounts per placement; falls back to the legacy three columns for
   // configs saved before goldRewards existed
   const careerRewards = (config: PrizeConfig): number[] =>
     config.goldRewards ?? [
@@ -69,6 +71,9 @@ export default function PrizesPage() {
       parseFloat(config.thirdPlacePrize),
     ];
 
+  const silverRewardsFor = (config: PrizeConfig): number[] =>
+    config.silverRewards ?? [];
+
   const handleEdit = (config: PrizeConfig) => {
     setEditingConfig({
       period: config.period,
@@ -79,6 +84,7 @@ export default function PrizesPage() {
       goldRewards: config.mode === 'singleplayer'
         ? careerRewards(config).map((v) => v.toString())
         : multiplayerRewards(config).map((v) => v.toString()),
+      silverRewards: silverRewardsFor(config).map((v) => v.toString()),
     });
     setError('');
   };
@@ -88,28 +94,42 @@ export default function PrizesPage() {
 
     let payload:
       | { firstPlacePrize: number; secondPlacePrize: number; thirdPlacePrize: number }
-      | { goldRewards: number[] };
+      | { goldRewards: number[]; silverRewards?: number[] };
 
     if (editingConfig.goldRewards) {
-      const rewards = editingConfig.goldRewards.map((v) => parseFloat(v));
+      const goldArr = editingConfig.goldRewards.map((v) => parseFloat(v));
+      const silverArr = (editingConfig.silverRewards ?? [])
+        .filter((v) => v.trim() !== '')
+        .map((v) => parseFloat(v));
       const isCareer = isCareerMode(editingConfig.mode);
 
-      if (rewards.length === 0) {
-        setError('Need at least one rewarded place');
+      if (goldArr.length === 0) {
+        setError('Need at least one gold rewarded place');
         return;
       }
 
-      if (isCareer && rewards.some((v) => isNaN(v) || v < 0 || !Number.isInteger(v))) {
-        setError('Coin rewards must be non-negative whole numbers');
+      if (isCareer && goldArr.some((v) => isNaN(v) || v < 0 || !Number.isInteger(v))) {
+        setError('Gold coin rewards must be non-negative whole numbers');
         return;
       }
 
-      if (!isCareer && rewards.some((v) => isNaN(v) || v < 0)) {
-        setError('Prize values cannot be negative');
+      if (!isCareer && goldArr.some((v) => isNaN(v) || v < 0)) {
+        setError('Gold prize values cannot be negative');
         return;
       }
 
-      payload = { goldRewards: rewards };
+      if (silverArr.length > 0) {
+        if (isCareer && silverArr.some((v) => isNaN(v) || v < 0 || !Number.isInteger(v))) {
+          setError('Silver coin rewards must be non-negative whole numbers');
+          return;
+        }
+        if (!isCareer && silverArr.some((v) => isNaN(v) || v < 0)) {
+          setError('Silver prize values cannot be negative');
+          return;
+        }
+      }
+
+      payload = { goldRewards: goldArr, ...(silverArr.length > 0 && { silverRewards: silverArr }) };
     } else {
       payload = { goldRewards: [] };
     }
@@ -152,8 +172,11 @@ export default function PrizesPage() {
     return `${n}${suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0]}`;
   };
 
-  const placeColor = (place: number) =>
-    place === 1 ? 'text-yellow-400' : place === 2 ? 'text-gray-300' : place === 3 ? 'text-orange-400' : 'text-purple-300';
+  const goldPlaceColor = (place: number) =>
+    place === 1 ? 'text-yellow-400' : place === 2 ? 'text-yellow-300' : place === 3 ? 'text-yellow-200' : 'text-yellow-100';
+
+  const silverPlaceColor = (place: number) =>
+    place === 1 ? 'text-gray-200' : place === 2 ? 'text-gray-300' : place === 3 ? 'text-gray-400' : 'text-gray-500';
 
   const periodOrder: Record<string, number> = { daily: 0, weekly: 1, monthly: 2 };
   const sortedConfigs = [...configs].sort((a, b) => {
@@ -220,13 +243,18 @@ export default function PrizesPage() {
                 </div>
 
                 {isEditing ? (
-                  <div className="space-y-3">
+                  <div className="space-y-4">
+                    {/* Gold rewards */}
                     {editingConfig.goldRewards && (
-                      <>
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium text-yellow-400 flex items-center gap-1">
+                          <img src="/assets/coin.svg" alt="" className="w-3 h-3" />
+                          Gold {isCareerMode(editingConfig.mode) ? 'Coins' : 'Prize ($)'}
+                        </p>
                         {editingConfig.goldRewards.map((value, i) => (
                           <div key={i} className="flex items-center gap-2">
-                            <label className="w-24 shrink-0 text-xs text-gray-400">
-                              {ordinal(i + 1)} {isCareerMode(editingConfig.mode) ? '(coins)' : '($)'}
+                            <label className="w-16 shrink-0 text-xs text-gray-400">
+                              {ordinal(i + 1)}
                             </label>
                             <input
                               type="number"
@@ -265,13 +293,68 @@ export default function PrizesPage() {
                               goldRewards: [...editingConfig.goldRewards!, '0'],
                             })
                           }
-                          className="flex items-center gap-1 text-sm text-purple-400 hover:text-purple-300"
+                          className="flex items-center gap-1 text-sm text-yellow-400 hover:text-yellow-300"
                         >
                           <PlusIcon className="h-4 w-4" />
-                          Add place
+                          Add gold place
                         </button>
-                      </>
+                      </div>
                     )}
+
+                    {/* Silver rewards */}
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-gray-300 flex items-center gap-1">
+                        <img src="/assets/silver.svg" alt="" className="w-3 h-3" />
+                        Silver Coins
+                      </p>
+                      {(editingConfig.silverRewards ?? []).map((value, i) => (
+                        <div key={i} className="flex items-center gap-2">
+                          <label className="w-16 shrink-0 text-xs text-gray-400">
+                            {ordinal(i + 1)}
+                          </label>
+                          <input
+                            type="number"
+                            value={value}
+                            onChange={(e) =>
+                              setEditingConfig({
+                                ...editingConfig,
+                                silverRewards: (editingConfig.silverRewards ?? []).map((v, j) =>
+                                  j === i ? e.target.value : v
+                                ),
+                              })
+                            }
+                            className="w-full px-3 py-2 bg-[#190F31] border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+                            step="1"
+                            min="0"
+                          />
+                          <button
+                            onClick={() =>
+                              setEditingConfig({
+                                ...editingConfig,
+                                silverRewards: (editingConfig.silverRewards ?? []).filter((_, j) => j !== i),
+                              })
+                            }
+                            className="text-gray-500 hover:text-red-400"
+                            title="Remove place"
+                          >
+                            <XMarkIcon className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        onClick={() =>
+                          setEditingConfig({
+                            ...editingConfig,
+                            silverRewards: [...(editingConfig.silverRewards ?? []), '0'],
+                          })
+                        }
+                        className="flex items-center gap-1 text-sm text-gray-400 hover:text-gray-200"
+                      >
+                        <PlusIcon className="h-4 w-4" />
+                        Add silver place
+                      </button>
+                    </div>
+
                     <div className="flex gap-2 pt-2">
                       <button
                         onClick={handleSave}
@@ -297,9 +380,18 @@ export default function PrizesPage() {
                         className="flex justify-between items-center bg-[#190F31] rounded-lg p-3"
                       >
                         <span className="text-sm text-gray-400">{ordinal(i + 1)} Place</span>
-                        <span className={`text-lg font-bold ${placeColor(i + 1)}`}>
-                          {coins} coins
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <span className={`text-base font-bold ${goldPlaceColor(i + 1)} flex items-center gap-1`}>
+                            <img src="/assets/coin.svg" alt="gold" className="w-4 h-4" />
+                            {coins}
+                          </span>
+                          {silverRewardsFor(config)[i] !== undefined && (
+                            <span className={`text-base font-bold ${silverPlaceColor(i + 1)} flex items-center gap-1`}>
+                              <img src="/assets/silver.svg" alt="silver" className="w-4 h-4" />
+                              {silverRewardsFor(config)[i]}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -311,9 +403,17 @@ export default function PrizesPage() {
                         className="flex justify-between items-center bg-[#190F31] rounded-lg p-3"
                       >
                         <span className="text-sm text-gray-400">{ordinal(i + 1)} Place</span>
-                        <span className={`text-lg font-bold ${placeColor(i + 1)}`}>
-                          ${parseFloat(amount.toString()).toFixed(2)}
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <span className={`text-base font-bold ${goldPlaceColor(i + 1)}`}>
+                            ${parseFloat(amount.toString()).toFixed(2)}
+                          </span>
+                          {silverRewardsFor(config)[i] !== undefined && (
+                            <span className={`text-base font-bold ${silverPlaceColor(i + 1)} flex items-center gap-1`}>
+                              <img src="/assets/silver.svg" alt="silver" className="w-4 h-4" />
+                              {silverRewardsFor(config)[i]}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
